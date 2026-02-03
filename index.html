@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Línea del tiempo — Evolución del Cómputo en la Nube</title>
+
+  <style>
+    :root{
+      --bg: #0b1220;
+      --panel: rgba(255,255,255,0.06);
+      --panel2: rgba(255,255,255,0.08);
+      --text: #eaf0ff;
+      --muted: rgba(234,240,255,0.75);
+      --line: rgba(255,255,255,0.16);
+      --accent: #7dd3fc;    /* celeste */
+      --accent2:#a78bfa;    /* morado */
+      --accent3:#34d399;    /* verde */
+      --shadow: 0 12px 30px rgba(0,0,0,0.35);
+      --radius: 18px;
+    }
+
+    *{ box-sizing: border-box; }
+    body{
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans", "Helvetica Neue", sans-serif;
+      background:
+        radial-gradient(1200px 900px at 15% 10%, rgba(125,211,252,0.18), transparent 60%),
+        radial-gradient(1000px 800px at 85% 25%, rgba(167,139,250,0.18), transparent 55%),
+        radial-gradient(900px 700px at 50% 90%, rgba(52,211,153,0.14), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .wrap{
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 42px 18px 70px;
+    }
+
+    header{
+      display: grid;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .chip{
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      width: fit-content;
+      padding: 8px 12px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.05);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 13px;
+      backdrop-filter: blur(8px);
+    }
+    .dot{
+      width: 10px; height: 10px; border-radius: 50%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 0 4px rgba(125,211,252,0.14);
+    }
+
+    h1{
+      margin: 0;
+      font-size: clamp(26px, 4vw, 42px);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .sub{
+      margin: 0;
+      color: var(--muted);
+      max-width: 80ch;
+      font-size: 15.5px;
+    }
+
+    /* layout */
+    .grid{
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero{
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.04));
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+      backdrop-filter: blur(10px);
+    }
+
+    .stats{
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .stat{
+      background: rgba(0,0,0,0.18);
+      border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 14px;
+      padding: 12px 12px;
+    }
+    .stat b{
+      display: block;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .stat span{
+      display:block;
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 2px;
+    }
+
+    @media (max-width: 760px){
+      .stats{ grid-template-columns: 1fr; }
+    }
+
+    /* Timeline */
+    .timeline{
+      position: relative;
+      margin-top: 8px;
+      padding: 14px 0 0;
+    }
+    .timeline::before{
+      content:"";
+      position:absolute;
+      left: 20px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, rgba(125,211,252,0.8), rgba(167,139,250,0.7), rgba(52,211,153,0.6));
+      opacity: 0.8;
+      border-radius: 2px;
+    }
+
+    .event{
+      position: relative;
+      padding-left: 60px;
+      margin: 0 0 16px;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity .55s ease, transform .55s ease;
+    }
+    .event.visible{
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .marker{
+      position:absolute;
+      left: 11px;
+      top: 16px;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 0 5px rgba(125,211,252,0.14), 0 12px 22px rgba(0,0,0,0.35);
+      border: 1px solid rgba(255,255,255,0.22);
+    }
+
+    .card{
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      border: 1px solid rgba(255,255,255,0.14);
+      box-shadow: var(--shadow);
+      padding: 16px 16px;
+      backdrop-filter: blur(10px);
+    }
+    .toprow{
+      display:flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .year{
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      font-size: 16px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(125,211,252,0.12);
+      border: 1px solid rgba(125,211,252,0.22);
+      color: #d7f3ff;
+    }
+    .tag{
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+    }
+    .tag.i{
+      border-color: rgba(167,139,250,0.25);
+      background: rgba(167,139,250,0.10);
+      color: #ede6ff;
+    }
+    .tag.g{
+      border-color: rgba(52,211,153,0.25);
+      background: rgba(52,211,153,0.10);
+      color: #d8fff0;
+    }
+
+    .title{
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+    .desc{
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14.5px;
+    }
+
+    .footer{
+      margin-top: 28px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 16px;
+      color: var(--muted);
+      box-shadow: var(--shadow);
+    }
+    .footer h2{
+      margin: 0 0 10px;
+      color: var(--text);
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .sources{
+      display:grid;
+      gap: 8px;
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+    }
+    .sources a{
+      color: #cfe9ff;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(207,233,255,0.35);
+    }
+    .sources a:hover{ border-bottom-style: solid; }
+
+    /* small helper */
+    .note{
+      font-size: 12.5px;
+      color: rgba(234,240,255,0.65);
+      margin: 6px 0 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="chip"><span class="dot"></span> Línea del tiempo interactiva • Evolución del Cómputo en la Nube</div>
+      <h1>Evolución del Cómputo en la Nube</h1>
+      <p class="sub">
+        Recorrido histórico de los avances clave que dieron forma al <b>cloud computing</b>, desde los primeros conceptos
+        de computación compartida hasta la era de la nube híbrida, contenedores y servicios modernos.
+      </p>
+    </header>
+
+    <section class="hero">
+      <div class="stats">
+        <div class="stat">
+          <b>Enfoque</b>
+          <span>Principales hitos tecnológicos y comerciales</span>
+        </div>
+        <div class="stat">
+          <b>Conceptos</b>
+          <span>IaaS • PaaS • SaaS • Virtualización • Contenedores</span>
+        </div>
+        <div class="stat">
+          <b>Resultado</b>
+          <span>Del “time-sharing” al cloud moderno (hiperescala)</span>
+        </div>
+      </div>
+      <div class="note">Tip: desplázate hacia abajo para ver los eventos con animación.</div>
+    </section>
+
+    <section class="timeline" id="timeline">
+
+      <div class="event">
+        <div class="marker"></div>
+        <div class="card">
+          <div class="toprow">
+            <div class="year">1960s</div>
+            <div class="tag i">Concepto base</div>
+            <div class="tag">Time-sharing</div>
+          </div>
+          <h3 class="title">Computación compartida (Time-Sharing)</h3>
+          <p class="desc">
+            En grandes mainframes se populariza el uso compartido de recursos: múltiples usuarios acceden a potencia de cómputo
+            desde terminales. Esta idea anticipa el modelo de “servicio”.
+          </p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="marker"></div>
+        <div class="card">
+          <div class="toprow">
+            <div class="year">1997</div>
+            <div class="tag i">Término</div>
+            <div class="tag">Cloud computing</div>
+          </div>
+          <h3 class="title">Se populariza el término “Cloud Computing”</h3>
+          <p class="desc">
+            A finales de los 90s el concepto de ofrecer recursos informáticos a través de redes se consolida en la industria
+            y academia; se empieza a hablar de “la nube” como abstracción de infraestructura.
+          </p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="marker"></div>
+        <div class="card">
+          <div class="toprow">
+            <div class="year">1999</div>
+            <div class="tag g">Modelo de negocio</div>
+            <div class="tag">SaaS</div>
+          </div>
+          <h3 class="title">Salesforce impulsa el Software como Servicio (SaaS)</h3>
+          <p class="desc">
+            Aplicaciones empresariales accesibles desde internet sin instalar infraestructura local. El SaaS se vuelve una
+            puerta de entrada a la adopción masiva de la nube en empresas.
+          </p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="marker"></div>
+        <div class="card">
+          <div class="toprow">
+            <div class="year">2002</div>
+            <div class="tag">Servicios web</div>
+            <div class="tag i">Pre-cloud</div>
+          </div>
+          <h3 class="title">Amazon inicia servicios web escalables</h3>
+          <p class="desc">
+            Amazon desarrolla infraestructura interna para operar a gran escala y comienza a ofrecer servicios web que abren
+            camino hacia la nube pública moderna.
+          </p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="marker"></div>
+        <div class="card">
+          <div class="toprow">
+            <div class="year">2006</div>
+            <div class="tag g">Hito</div>
+            <div class="tag">IaaS</div>
+          </div>
+          <h3 class="title">Lanzamiento de AWS (EC2 y S3)</h3>
+          <p class="desc">
+            Se consolidan recursos bajo demanda: cómputo (EC2) y almacenamiento (S3). Nace el paradigma de infraestructura
+            como servicio (IaaS) y se acelera la adopción del cloud.
+          </p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="marker"></div>
+        <div class="card">
+          <div class="toprow">
+            <div class="year">2008</div>
+            <div class="tag">Nube pública</div>
+            <div class="tag i">Escala</div>
+          </div>
+          <h3 class="title">Google App Engine y el impulso de PaaS</h3>
+          <p class="desc">
+            La plataforma como servicio (PaaS) simplifica el desarrollo: el proveedor gestiona servidores y escalamiento,
+            mientras el equipo se enfoca en el código y la aplicación.
+          </p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="marker"></div>
+        <div class="card">
+          <div class="toprow">
+            <div class="year">2010</div>
+            <div class="tag g">Expansión</div>
+            <div class="tag">Azure</div>
+          </div>
+          <h3 class="title">Microsoft Azure crece como plataforma cloud</h3>
+          <p class="desc">
+            Con Azure, Microsoft acelera la nube empresarial, ofreciendo servicios de cómputo, datos y herramientas para
+            organizaciones que migran desde entornos on-premise.
+          </p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="marker"></div>
+        <div class="card">
+          <div class="toprow">
+            <div class="year">2013</div>
+            <div class="tag">Estandarización</div>
+            <div class="tag i">Contenedores</div>
+          </div>
+          <h3 class="title">Docker populariza los contenedores</h3>
+          <p class="desc">
+            Los contenedores hacen más fácil empaquetar y desplegar aplicaciones de forma consistente. Esto cambia la forma
+            de construir sistemas cloud-native.
+          </p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="marker"></div>
+        <div class="card">
+          <div class="toprow">
+            <div class="year">2014</div>
+            <div class="tag g">Orquestación</div>
+            <div class="tag">Kubernetes</div>
+          </div>
+          <h3 class="title">Kubernetes inicia la era de la orquestación</h3>
+          <p class="desc">
+            Administrar contenedores a gran escala se vuelve viable. Kubernetes impulsa arquitecturas microservicios y
+            despliegues resilientes en la nube y en híbridos.
+          </p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="marker"></div>
+        <div class="card">
+          <div class="toprow">
+            <div class="year">2015+</div>
+            <div class="tag">Arquitectura</div>
+            <div class="tag i">Serverless</div>
+          </div>
+          <h3 class="title">Serverless y funciones bajo demanda</h3>
+          <p class="desc">
+            Aparecen modelos donde el proveedor ejecuta código en respuesta a eventos, cobrando por uso real. Reduce
+            administración de servidores y acelera prototipado.
+          </p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="marker"></div>
+        <div class="card">
+          <div class="toprow">
+            <div class="year">2020</div>
+            <div class="tag g">Aceleración</div>
+            <div class="tag">Trabajo remoto</div>
+          </div>
+          <h3 class="title">Aumento masivo del uso de la nube</h3>
+          <p class="desc">
+            La demanda de servicios digitales crece: colaboración, videollamadas, comercio electrónico y escalamiento
+            rápido. La nube se vuelve crítica para continuidad operativa.
+          </p>
+        </div>
+      </div>
+
+      <div class="event">
+        <div class="marker"></div>
+        <div class="card">
+          <div class="toprow">
+            <div class="year">2022+</div>
+            <div class="tag">Actualidad</div>
+            <div class="tag i">Híbrida • Multi-cloud</div>
+          </div>
+          <h3 class="title">Nube híbrida y multi-cloud como estándar</h3>
+          <p class="desc">
+            Muchas organizaciones combinan nube pública, nube privada y centros de datos propios. El enfoque actual busca
+            flexibilidad, resiliencia, seguridad y optimización de costos.
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="footer">
+      <h2>Fuentes de información (referencias oficiales)</h2>
+      <ul class="sources">
+        <li><a href="https://aws.amazon.com/about-aws/history/" target="_blank" rel="noopener">AWS — Historia y evolución</a></li>
+        <li><a href="https://azure.microsoft.com/" target="_blank" rel="noopener">Microsoft Azure — Plataforma cloud</a></li>
+        <li><a href="https://cloud.google.com/docs/overview" target="_blank" rel="noopener">Google Cloud — Overview</a></li>
+        <li><a href="https://www.docker.com/resources/what-container/" target="_blank" rel="noopener">Docker — ¿Qué es un contenedor?</a></li>
+        <li><a href="https://kubernetes.io/docs/concepts/overview/" target="_blank" rel="noopener">Kubernetes — Concepts Overview</a></li>
+      </ul>
+      <p class="note">Puedes agregar más fuentes si tu profesor lo pide (IEEE, NIST, artículos académicos, etc.).</p>
+    </section>
+  </div>
+
+  <script>
+    // Animación suave al hacer scroll (sin librerías)
+    const events = document.querySelectorAll(".event");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if(entry.isIntersecting){
+          entry.target.classList.add("visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    events.forEach(ev => observer.observe(ev));
+  </script>
+</body>
+</html>
